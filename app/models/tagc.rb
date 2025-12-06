@@ -1,0 +1,2 @@
+class Tagc < ApplicationRecord
+end

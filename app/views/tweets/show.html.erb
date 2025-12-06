@@ -1,0 +1,43 @@
+<h1>SNOW☆</h1>
+<h3>Tweet詳細</h3>
+
+<div class="tweet">
+
+  <!-- 画像 -->
+  <% if @tweet.image.attached? %>
+    <%= image_tag @tweet.image, size: "400x300" %>
+  <% end %>
+
+  <!-- ゲレンデ名 -->
+  <p><strong>ゲレンデ名：</strong> <%= @tweet.title.presence || "未設定" %></p>
+
+  <!-- 本文 -->
+  <p><strong>詳細：</strong> <%= @tweet.body %></p>
+
+  <!-- 投稿日時 -->
+  <p><strong>投稿日：</strong> <%= @tweet.created_at.strftime("%Y-%m-%d %H:%M") %></p>
+
+  <!-- 地域（tags） -->
+  <p><strong>地域：</strong>
+    <%= @tweet.tags.map(&:name).join("、").presence || "未設定" %>
+  </p>
+
+  <!-- ジャンル（tagcs） -->
+  <p><strong>ジャンル：</strong>
+    <%= @tweet.tagcs.map(&:name).join("、").presence || "未設定" %>
+  </p>
+
+  <!-- 投稿者 -->
+  <p><strong>投稿者：</strong>
+    <%= link_to @tweet.user.name, user_path(@tweet.user.id) %>
+  </p>
+
+  <!-- 編集・削除 -->
+  <p>
+    <%= link_to "編集する", edit_tweet_path(@tweet.id) %> |
+    <%= button_to "削除する", tweet_path(@tweet.id), method: :delete, data: { confirm: "本当に削除しますか？" } %>
+  </p>
+
+</div>
+
+<%= link_to "Tweet一覧に戻る", tweets_path %>

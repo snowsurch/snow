@@ -1,0 +1,87 @@
+<h1>ゲレンデ口コミ☆</h1>
+<h3>一覧ページ</h3>
+
+<h3>投稿を検索</h3>
+
+<%= form_with url: tweets_path, method: :get, local: true do %>
+
+  <!-- キーワード検索 -->
+  <div class="field">
+    <%= label_tag :search, "キーワード（ゲレンデ名・詳細・ユーザー名）" %><br>
+    <%= text_field_tag :search, params[:search], placeholder: "例：白馬 / パウダー / 初心者", class: "form-control" %>
+  </div>
+
+  <!-- 地域（Tag）検索 -->
+  <div class="field" style="margin-top: 10px;">
+    <%= label_tag :tag_ids, "地域で絞り込む" %><br>
+    <%= select_tag :tag_ids,
+      options_from_collection_for_select(Tag.all, :id, :name, params[:tag_ids]),
+      include_blank: "地域を選択",
+      class: "form-control"
+    %>
+  </div>
+
+  <!-- ジャンル（Tagc）検索：複数OK -->
+  <div class="field" style="margin-top: 10px;">
+    <%= label_tag :tagc_ids, "ジャンルで絞り込む（複数選択可）" %><br>
+    <%= select_tag :tagc_ids,
+      options_from_collection_for_select(Tagc.all, :id, :name, params[:tagc_ids]),
+      multiple: true,
+      size: 4,
+      class: "form-control"
+    %>
+  </div>
+
+  <div class="actions" style="margin-top: 10px;">
+    <%= submit_tag '検索する', class: "btn btn-primary" %>
+    <%= link_to "条件リセット", tweets_path, class: "btn btn-secondary" %>
+  </div>
+
+<% end %>
+
+<%= link_to "新規投稿へ", new_tweet_path, class: "btn btn-success", style: "margin-top: 20px;" %>
+
+<div class="tweets-container" style="margin-top: 20px;">
+
+  <% if user_signed_in? %>
+    <%= link_to "マイページへ", user_path(current_user.id) %>
+  <% end %>
+
+  <% @tweets.each do |t| %>
+    <div class="tweet" style="border: 1px solid #ccc; padding: 10px; margin-bottom: 15px;">
+
+      <!-- 画像 -->
+      <% if t.image.attached? %>
+        <%= image_tag t.image, size: '250x200' %>
+      <% end %>
+
+      <!-- タイトル・本文・日時 -->
+      <p><strong>ゲレンデ名：</strong> <%= t.title %></p>
+      <p><strong>詳細：</strong> <%= t.body %></p>
+      <p><strong>投稿日：</strong> <%= t.created_at.strftime("%Y-%m-%d %H:%M") %></p>
+
+      <!-- 地域（tags） -->
+      <p><strong>地域：</strong>
+        <%= t.tags.map(&:name).join("、").presence || "未設定" %>
+      </p>
+
+      <!-- ジャンル（tagcs） -->
+      <p><strong>ジャンル：</strong>
+        <%= t.tagcs.map(&:name).join("、").presence || "未設定" %>
+      </p>
+
+      <!-- 投稿者 -->
+      <p><strong>投稿者：</strong>
+        <%= link_to t.user.name, user_path(t.user.id) %>
+      </p>
+
+      <!-- リンク類 -->
+      <%= link_to "詳細へ", tweet_path(t.id) %> |
+      <%= link_to "編集する", edit_tweet_path(t.id) %> |
+      <%= button_to "削除する", tweet_path(t.id), method: :delete,
+          data: { confirm: "本当に削除しますか？" } %>
+
+    </div>
+  <% end %>
+
+</div>

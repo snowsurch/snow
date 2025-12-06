@@ -1,0 +1,52 @@
+<%= form_for @tweet do |f| %>
+
+  <!-- 地域（Tag） -->
+  <div class="field">
+    <h5>地域を選択</h5>
+    <div class="form-group">
+      <%= f.collection_select :tag_ids, Tag.all, :id, :name,
+                              { include_blank: "地域を選択" },
+                              { class: "form-control", multiple: true } %>
+    </div>
+  </div>
+
+  <!-- ジャンル（Tagc）チェックボックス -->
+  <div class="field">
+    <h5>ジャンルを選択</h5>
+    <div class="form-group">
+      <%= f.collection_check_boxes(:tagc_ids, Tagc.all, :id, :name) do |tagc| %>
+        <div class="form-check">
+          <%= tagc.label class: 'form-check-label' do %>
+            <%= tagc.check_box class: 'form-check-input' %>
+            <%= tagc.text %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- ゲレンデ名（title） -->
+  <div class="field">
+    <%= f.label :title, "ゲレンデ名" %>
+    <%= f.text_field :title, size: 30, class: "form-control" %>
+  </div>
+
+  <!-- 本文（body） -->
+  <div class="field">
+    <%= f.label :body, "詳細" %>
+    <%= f.text_area :body, size: "30x2", class: "form-control" %>
+  </div>
+
+  <!-- 画像 -->
+  <div class="field">
+    <%= f.label :image, "画像" %>
+    <%= f.file_field :image, class: "form-control" %>
+  </div>
+
+  <!-- ボタン -->
+  <div class="actions">
+    <%= f.submit (@tweet.new_record? ? "投稿する" : "編集する"), class: "btn btn-primary" %>
+    <%= link_to "マイページへ", user_path(current_user.id), class: "btn btn-secondary" %>
+  </div>
+
+<% end %>
